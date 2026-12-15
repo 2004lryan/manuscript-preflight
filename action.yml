@@ -1,0 +1,32 @@
+name: Manuscript preflight
+description: Check a paper's PDF for unembedded and Type 3 fonts, tiny figure text, low-resolution images, half-empty pages, author metadata and page limits.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  files:
+    description: PDF file(s) to check, separated by spaces; shell globs are expanded.
+    required: true
+  args:
+    description: Extra command line options, e.g. "--double-blind --max-main-pages 8 --strict".
+    required: false
+    default: ""
+  version:
+    description: "Package version to install (default: latest)."
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: python -m pip install --quiet "manuscript-preflight${VERSION:+==$VERSION}"
+    - shell: bash
+      env:
+        FILES: ${{ inputs.files }}
+        ARGS: ${{ inputs.args }}
+      run: manuscript-preflight $ARGS $FILES

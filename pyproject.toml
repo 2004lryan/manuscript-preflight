@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "manuscript-preflight"
+dynamic = ["version"]
+description = "Check a paper's PDF before submission: unembedded and Type 3 fonts, tiny figure text, low-resolution images, half-empty pages, author metadata and page limits."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Panlin Li" }]
+dependencies = ["pdfminer.six>=20231228", "pypdf>=4.0"]
+keywords = ["pdf", "preflight", "latex", "manuscript", "camera-ready", "fonts", "type3", "dpi", "double-blind"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Text Processing :: Markup :: LaTeX",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "reportlab", "pyyaml", "pypdf>=5.2"]
+
+[project.urls]
+Homepage = "https://github.com/2004lryan/manuscript-preflight"
+Issues = "https://github.com/2004lryan/manuscript-preflight/issues"
+
+[project.scripts]
+manuscript-preflight = "manuscript_preflight.cli:main"
+mspf = "manuscript_preflight.cli:main"
+
+[tool.hatch.version]
+path = "src/manuscript_preflight/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/manuscript_preflight"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

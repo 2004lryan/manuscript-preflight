@@ -1,0 +1,6 @@
+- id: manuscript-preflight
+  name: manuscript-preflight
+  description: Check committed PDFs for unembedded and Type 3 fonts, tiny figure text, low-resolution images and more.
+  entry: manuscript-preflight
+  language: python
+  files: \.pdf$
