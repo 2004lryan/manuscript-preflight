@@ -115,7 +115,10 @@ for check in run_checks(report, Settings(min_figure_font=6)):
   password are checked normally.
 - Text in a figure that fills 60 % of the page or more is not measured as figure text.
 - `--double-blind` ignores withheld author fields such as "Anonymous CVPR submission", "Redacted"
-  or "Paper ID 1234", and software defaults such as "Microsoft Office User".
+  or "Paper ID 1234", and software defaults such as "Microsoft Office User". A name next to such words
+  ("Jane Doe, submission 123") fails the check. Two cases it cannot tell apart: a name in lower case
+  ("jane doe, submission 123") passes, and a capitalised venue in front of the word ("Pattern Recognition
+  submission") fails; write "Submission to Pattern Recognition" instead.
 - `--max-main-pages` decides whether the References heading opens its page by reading order on one-
   and two-column pages; other layouts can be off by one page.
 

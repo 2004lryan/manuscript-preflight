@@ -214,6 +214,68 @@ def test_placeholder_authors(value, placeholder):
     assert is_placeholder(value) is placeholder
 
 
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Jane Doe, submission 123",
+        "Jane Doe (for review)",
+        "Jane Doe - ICML submission",
+        "Submission 123 by Jane Doe",
+        "Submission to Pattern Recognition by Jane Doe",
+        "J. Doe, anonymized",
+        "JANE DOE, submission 123",
+        "J. DOE (under review)",
+        "JANE DOE IEEE submission",
+        "José Núñez, submission 123",
+        "Anna Blind",
+        "Jane Doe, John Roe and Anna Blind",
+        "张三（匿名投稿）",
+        "张三匿名投稿",
+    ],
+)
+def test_name_next_to_a_withheld_word_is_a_name(value):
+    from manuscript_preflight.checks import is_placeholder
+
+    assert is_placeholder(value) is False
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Anonymous NeurIPS submission",
+        "ACL ARR 2026 February Submission",
+        "IEEE TPAMI Submission",
+        "Interspeech 2027 Submission",
+        "Anonymous Submission to Pattern Recognition",
+        "Under Review at Nature Medicine",
+        "Paper under double-blind review",
+        "Under review as a conference paper at ICLR 2027",
+        "Anonymous Author(s), Affiliation, Address, Email",
+        "Anonymous Institution, Anonymous City, Anonymous Country",
+        "Author Details Omitted for Double-Blind Peer Review",
+        "ANONYMOUS AUTHORS",
+        "匿名投稿",
+        "作者信息已隐去（双盲评审）",
+    ],
+)
+def test_withheld_author_with_venue_or_template_words(value):
+    from manuscript_preflight.checks import is_placeholder
+
+    assert is_placeholder(value) is True
+
+
+def test_double_blind_fails_when_a_name_sits_next_to_submission(clean_pdf, tmp_path):
+    writer = PdfWriter()
+    writer.append(PdfReader(str(clean_pdf)))
+    writer.add_metadata({"/Author": "Jane Doe, submission 123"})
+    out = tmp_path / "named.pdf"
+    with open(out, "wb") as f:
+        writer.write(f)
+    check = statuses(out, double_blind=True)["metadata"]
+    assert check.status == FAIL
+    assert any("Jane Doe" in item for item in check.items)
+
+
 def test_half_empty_page_and_footer(tmp_path):
     path = tmp_path / "fill.pdf"
     c = make_canvas(path, A4)
