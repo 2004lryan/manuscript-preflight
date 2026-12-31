@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Tuple
 
+from .author_field import is_placeholder
 from .inspect_pdf import Report
 
 OK, INFO, WARN, FAIL = "ok", "info", "warn", "fail"
@@ -18,72 +18,6 @@ PAPER_SIZES = {
     "Legal": (612.0, 1008.0),
     "A5": (419.53, 595.28),
 }
-
-_WORD = re.compile(r"[^\W\d_]+|\d+")
-# Words that mark an author field as withheld.
-_WITHHELD = {
-    "anonymous", "anon", "anonymized", "anonymised", "blind", "blinded",
-    "redacted", "withheld", "removed", "hidden", "submission", "review",
-}
-_FILLER = {
-    "unknown", "none", "n", "a", "author", "authors", "s", "name", "names", "paper", "id", "for", "作者",
-    # Defaults that office software writes when no name is set.
-    "user", "admin", "administrator", "owner", "microsoft", "office", "windows",
-}
-# Capitalised words that venues and templates put next to a withheld word.
-_TEMPLATE = {
-    "address", "affiliation", "affiliations", "and", "april", "as", "at", "august", "benchmarks", "by", "city",
-    "conference", "copy", "country", "datasets", "december", "department", "details", "double", "draft", "due",
-    "email", "february", "for", "full", "in", "information", "institution", "international", "january", "journal",
-    "july", "june", "long", "main", "manuscript", "march", "material", "may", "no", "november", "number", "october",
-    "of", "omitted", "on", "peer", "proceedings", "process", "region", "research", "short", "single", "state",
-    "submitted", "supplementary", "september", "the", "to", "track", "triple", "under", "university", "version",
-    "workshop",
-    # Venues written like an ordinary name.
-    "eurographics", "eurosys", "interspeech", "mobicom", "recsys", "ubicomp",
-}
-# Organisations written before another acronym ("IEEE TPAMI"); other pairs of capitals read as a name ("JANE DOE").
-_ORGANISATIONS = {"aaai", "acl", "acm", "iapr", "ieee", "ifac", "ifip", "siam", "usenix"}
-# "submission to Pattern Recognition": a venue follows, up to "by", a dash or other punctuation.
-_VENUE = re.compile(
-    r"\b(submission|submitted|review)\s+(?:to|at)\s+(?:(?!by\b)[^\W_]+(?:\s+|(?=[^\w\s])|$))+", re.IGNORECASE
-)
-_CAPITALS = re.compile(r"\b[A-Z]+(?:[ .]+[A-Z]+)+\b")
-_CHINESE_TEMPLATE = re.compile(
-    "匿名|作者|姓名|单位|信息|投稿|稿件|论文|编号|评审|审稿|送审|盲审|双盲|隐去|隐藏|删除|已|稿|版|供|用|的"
-)
-
-
-def _names_someone(value: str) -> bool:
-    """Whether a withheld-looking author field still has words that read as a name."""
-    value = _VENUE.sub(r"\1 ", value)
-    known = _WITHHELD | _FILLER | _TEMPLATE
-    for run in _CAPITALS.findall(value):
-        if len([w for w in _WORD.findall(run.lower()) if w not in known | _ORGANISATIONS]) > 1:
-            return True
-    for word in _WORD.findall(value):
-        if word.isdigit() or word.lower() in known:
-            continue
-        if not word.isascii():
-            if _CHINESE_TEMPLATE.sub("", word):
-                return True
-        # Three or more capitals make an acronym such as CVPR or NeurIPS.
-        elif word[0].isupper() and not word.isupper() and sum(c.isupper() for c in word) < 3:
-            return True
-    return False
-
-
-def is_placeholder(value: str) -> bool:
-    """True for empty or withheld author fields ("Anonymous CVPR submission", "Redacted", "Paper ID 12").
-
-    A name next to a withheld word ("Jane Doe, submission 123") is still a name.
-    """
-    value = unicodedata.normalize("NFC", value)
-    words = [w.lower() for w in _WORD.findall(value)]
-    if any(w in _WITHHELD or not _CHINESE_TEMPLATE.sub("", w) or "匿名" in w for w in words):
-        return not _names_someone(value)
-    return all(w in _FILLER or w.isdigit() for w in words)
-
 
 _REFERENCES = re.compile(r"^(?:[0-9IVX]+\.?\s+)?(references|bibliography|works cited|参考文献)$", re.IGNORECASE)
 

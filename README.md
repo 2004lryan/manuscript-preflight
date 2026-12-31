@@ -116,9 +116,19 @@ for check in run_checks(report, Settings(min_figure_font=6)):
 - Text in a figure that fills 60 % of the page or more is not measured as figure text.
 - `--double-blind` ignores withheld author fields such as "Anonymous CVPR submission", "Redacted"
   or "Paper ID 1234", and software defaults such as "Microsoft Office User". A name next to such words
-  ("Jane Doe, submission 123") fails the check. Two cases it cannot tell apart: a name in lower case
-  ("jane doe, submission 123") passes, and a capitalised venue in front of the word ("Pattern Recognition
-  submission") fails; write "Submission to Pattern Recognition" instead.
+  ("Jane Doe, submission 123", "作者：张三（匿名投稿）") fails the check. Known cases that
+  the words alone do not settle:
+  - Names that pass next to a withheld word: in lower case without punctuation in between ("jane doe
+    submission"); a single name in lower case ("jane, submission 123", "wangwei，匿名投稿"); a single name in
+    capitals, which looks like an acronym ("DOE, submission 12"); a surname that is itself such a word, in
+    capitals or after an initial ("KARSTEN BLIND", "K. Blind"); a name where a venue is expected ("Submission
+    to Jane Doe", "Anonymous Jane Doe submission") or alone after "Anonymous" ("Anonymous Jane"); a name
+    made only of words the tool knows from venues ("Mobile Nature"); and a Chinese given name without its
+    surname or a name run together with a journal ("小明匿名投稿", "李雷软件学报匿名投稿").
+  - Withheld fields that fail: a venue or a capitalised word the tool does not know, outside "Anonymous …
+    submission" and "submission to …" ("Biometrika submission 12"), two acronyms in a row ("ICSE SEIP
+    submission 12"), Chinese wording that contains a surname character ("王牌匿名投稿"), and wording with none of
+    the withheld words ("Submitted to ICASSP 2027"). "Anonymous Authors" always passes.
 - `--max-main-pages` decides whether the References heading opens its page by reading order on one-
   and two-column pages; other layouts can be off by one page.
 
