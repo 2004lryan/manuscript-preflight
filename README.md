@@ -69,7 +69,7 @@ mspf *.pdf                                     # short alias, several files at o
 
 ```yaml
 - repo: https://github.com/2004lryan/manuscript-preflight
-  rev: v0.1.0
+  rev: v0.1.1
   hooks:
     - id: manuscript-preflight
 ```

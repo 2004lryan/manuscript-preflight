@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 (2026-12-31)
 
 - `--double-blind` reports a name that sits next to words such as "submission", "review" or "blind" in the author field ("Jane Doe, submission 123", "Jane Doe (for review)", "张三（匿名投稿）"). Such fields used to pass.
 - `--double-blind` accepts Chinese wording that withholds the authors without the word "匿名" ("作者信息已隐去", "双盲评审", "稿件编号 123"). Such fields used to fail.
